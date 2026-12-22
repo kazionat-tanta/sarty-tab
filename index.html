@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>سارتي - تجريبي</title>
+<meta name="description" content="فيديو عروض سارتي بلاست — المنتجات والأسعار من موقع سارتي، شامل الضريبة.">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="video.other">
+<meta property="og:title" content="سارتي - تجريبي">
+<meta property="og:description" content="فيديو عروض سارتي بلاست، بأسعار موقع سارتي نفسه.">
+<meta property="og:url" content="https://kazionat-tanta.github.io/sarty-tab/">
+<meta property="og:image" content="https://kazionat-tanta.github.io/sarty-tab/sarty-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="image" href="sarty-poster.jpg" fetchpriority="high">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%;background:#000;overflow:hidden}
+  body{overscroll-behavior:none}
+  #v{
+    position:fixed;inset:0;
+    width:100vw;height:100vh;height:100dvh;
+    object-fit:cover;object-position:center center;
+    background:#000;display:block;border:0;
+  }
+  .snd{
+    position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:3;
+    display:inline-flex;align-items:center;gap:6px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Kufi Arabic",Tahoma,Arial,sans-serif;
+    font-size:11.5px;font-weight:600;color:#f2efe9;
+    background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.22);
+    border-radius:999px;padding:6px 10px;cursor:pointer;
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  }
+  .snd:active{transform:scale(.97)}
+  .snd svg{width:13px;height:13px}
+  .bigplay{
+    position:fixed;inset:0;z-index:2;display:none;align-items:center;justify-content:center;
+    background:rgba(0,0,0,.25);border:0;cursor:pointer;padding:0;
+  }
+  .bigplay span{
+    width:66px;height:66px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:rgba(255,255,255,.9);color:#111;
+  }
+  .bigplay svg{width:26px;height:26px;margin-right:-3px}
+  .bigplay.on{display:flex}
+</style>
+</head>
+<body>
+  <video id="v" muted playsinline preload="none" poster="sarty-poster.jpg" data-src="sarty-offers.mp4"></video>
+  <button class="bigplay" id="bigplay" type="button" aria-label="تشغيل">
+    <span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+  </button>
+  <button class="snd" id="snd" type="button" aria-label="الصوت">
+    <svg id="sndIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M23 9l-6 6M17 9l6 6"/></svg>
+    <span id="sndLabel">صوت</span>
+  </button>
+
+<script>
+  var v = document.getElementById("v");
+  var snd = document.getElementById("snd");
+  var sndLabel = document.getElementById("sndLabel");
+  var sndIcon = document.getElementById("sndIcon");
+  var bigplay = document.getElementById("bigplay");
+  var ON = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>';
+  var OFF = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M23 9l-6 6M17 9l6 6"/>';
+
+  function paint(){
+    sndIcon.innerHTML = v.muted ? OFF : ON;
+    sndLabel.textContent = v.muted ? "صوت" : "كتم";
+    bigplay.classList.toggle("on", v.paused && !!v.currentSrc);
+  }
+  function tryPlay(){
+    var p = v.play();
+    if (p && p.catch){ p.catch(function(){ bigplay.classList.add("on"); }); }
+  }
+
+  window.__perf = {dom: Math.round(performance.now())};
+  window.addEventListener("load", function(){ window.__perf.load = Math.round(performance.now()); });
+  v.addEventListener("loadeddata", function(){ window.__perf.firstFrame = Math.round(performance.now()); });
+  v.addEventListener("playing", function(){ window.__perf.playing = Math.round(performance.now()); });
+
+  v.addEventListener("play", paint);
+  v.addEventListener("pause", paint);
+  v.addEventListener("volumechange", paint);
+  bigplay.addEventListener("click", function(){ v.muted = false; tryPlay(); paint(); });
+  snd.addEventListener("click", function(){ v.muted = !v.muted; if (v.paused) tryPlay(); paint(); });
+
+  function start(){
+    if (v.getAttribute("src")) return;
+    v.setAttribute("src", v.getAttribute("data-src"));
+    v.load();
+    tryPlay();
+    paint();
+  }
+
+  if (document.readyState === "complete") {
+    setTimeout(start, 0);
+  } else {
+    window.addEventListener("load", function(){ setTimeout(start, 0); }, { once: true });
+  }
+</script>
+</body>
+</html>
